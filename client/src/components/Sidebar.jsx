@@ -16,7 +16,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Sidebar({ isOpen, onClose }) {
-  const { user, isCitizen, isDeptAdmin, isSuperAdmin } = useAuth();
+  const { user, isDeptAdmin, isSuperAdmin } = useAuth();
 
   return (
     <aside className={`sidebar ${isOpen ? 'open' : ''}`}>

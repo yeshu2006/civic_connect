@@ -1,8 +1,51 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiMail, FiLock, FiArrowRight } from 'react-icons/fi';
+import { FiArrowRight, FiShield, FiBriefcase, FiUser } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+
+const DEMO_GROUPS = [
+  {
+    roleLabel: 'Super Admin',
+    icon: FiShield,
+    badgeColor: '#171717',
+    badgeBg: '#F4F4F5',
+    accounts: [
+      { name: 'Rajesh Kulkarni', meta: 'Platform Oversight', email: 'superadmin@civicconnect.org' },
+      { name: 'Ananya Deshmukh', meta: 'Platform Oversight', email: 'ananya.admin@civicconnect.org' }
+    ]
+  },
+  {
+    roleLabel: 'Department Admins',
+    icon: FiBriefcase,
+    badgeColor: 'var(--primary)',
+    badgeBg: 'var(--primary-light)',
+    accounts: [
+      { name: 'Arjun Mehta', meta: 'Roads & Infrastructure', email: 'roads.admin@civicconnect.org' },
+      { name: 'Kavita Nair', meta: 'Water Supply', email: 'water.admin@civicconnect.org' },
+      { name: 'Vikram Reddy', meta: 'Electricity', email: 'electricity.admin@civicconnect.org' },
+      { name: 'Sunita Verma', meta: 'Sanitation & Waste', email: 'sanitation.admin@civicconnect.org' },
+      { name: 'Suresh Iyer', meta: 'Public Safety', email: 'safety.admin@civicconnect.org' },
+      { name: 'Meera Joshi', meta: 'Street Lighting', email: 'lighting.admin@civicconnect.org' },
+      { name: 'Rohan Joshi', meta: 'Drainage', email: 'drainage.admin@civicconnect.org' },
+      { name: 'Deepak Rao', meta: 'Other Issues', email: 'other.admin@civicconnect.org' }
+    ]
+  },
+  {
+    roleLabel: 'Citizens',
+    icon: FiUser,
+    badgeColor: 'var(--info-text)',
+    badgeBg: 'var(--info-bg)',
+    accounts: [
+      { name: 'Priya Sharma', meta: 'Bengaluru Resident', email: 'priya.sharma@gmail.com' },
+      { name: 'Karthik Subramanian', meta: 'Bengaluru Resident', email: 'karthik.s@gmail.com' },
+      { name: 'Sneha Patel', meta: 'Bengaluru Resident', email: 'sneha.patel@gmail.com' },
+      { name: 'Rahul Gupta', meta: 'Bengaluru Resident', email: 'rahul.gupta@gmail.com' }
+    ]
+  }
+];
+
+const DEMO_PASSWORD = 'Password123!';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -27,13 +70,13 @@ export default function LoginPage() {
     }
   };
 
-  const handleQuickLogin = async (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
+  const handleQuickLogin = async (account) => {
+    setEmail(account.email);
+    setPassword(DEMO_PASSWORD);
     setSubmitting(true);
     try {
-      await login(demoEmail, demoPassword);
-      success(`Signed in as demo user: ${demoEmail}`);
+      await login(account.email, DEMO_PASSWORD);
+      success(`Signed in as ${account.name} (${account.meta})`);
       navigate('/dashboard');
     } catch (err) {
       error(err.response?.data?.message || err.message || 'Demo login failed');
@@ -52,16 +95,14 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label className="form-label">Email address</label>
-          <div style={{ position: 'relative' }}>
-            <input
-              type="email"
-              className="form-input"
-              required
-              placeholder="you@domain.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
+          <input
+            type="email"
+            className="form-input"
+            required
+            placeholder="you@domain.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
 
         <div className="form-group">
@@ -87,60 +128,106 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {/* Demo Credentials Fast Login */}
+      {/* Role-Based Quick Demo Sign-In */}
       <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--border)' }}>
-        <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-tertiary)', fontWeight: 600, marginBottom: 10 }}>
-          Quick Demo Sign-In
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 12
+          }}
+        >
+          <span
+            style={{
+              fontSize: '11.5px',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              color: 'var(--text-tertiary)',
+              fontWeight: 600
+            }}
+          >
+            Quick Demo Sign-In (By Role)
+          </span>
+          <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
+            Password: <code style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>Password123!</code>
+          </span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => handleQuickLogin('superadmin@civicconnect.org', 'Password123!')}
-            style={{ fontSize: '11.5px', justifyContent: 'flex-start' }}
-          >
-            🛡️ Super Admin
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => handleQuickLogin('yeshwanth3006@gmail.com', 'Password123!')}
-            style={{ fontSize: '11.5px', justifyContent: 'flex-start' }}
-          >
-            ⭐ Yeshwanth (Admin)
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => handleQuickLogin('roads.admin@civicconnect.org', 'Password123!')}
-            style={{ fontSize: '11.5px', justifyContent: 'flex-start' }}
-          >
-            🚧 Roads Admin
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => handleQuickLogin('water.admin@civicconnect.org', 'Password123!')}
-            style={{ fontSize: '11.5px', justifyContent: 'flex-start' }}
-          >
-            💧 Water Admin
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => handleQuickLogin('alex.citizen@gmail.com', 'Password123!')}
-            style={{ fontSize: '11.5px', justifyContent: 'flex-start' }}
-          >
-            👤 Citizen Alex
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => handleQuickLogin('citizen@test.com', 'Password123!')}
-            style={{ fontSize: '11.5px', justifyContent: 'flex-start' }}
-          >
-            👤 Test Citizen
-          </button>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {DEMO_GROUPS.map((group) => {
+            const Icon = group.icon;
+            return (
+              <div key={group.roleLabel}>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: group.badgeColor,
+                    background: group.badgeBg,
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    marginBottom: 8
+                  }}
+                >
+                  <Icon size={11} />
+                  <span>{group.roleLabel}</span>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
+                  {group.accounts.map((acc) => (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      disabled={submitting}
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => handleQuickLogin(acc)}
+                      style={{
+                        flexDirection: 'column',
+                        alignItems: 'flex-start',
+                        justifyContent: 'center',
+                        padding: '7px 10px',
+                        gap: 1,
+                        textAlign: 'left',
+                        lineHeight: 1.25
+                      }}
+                      title={`Sign in as ${acc.name} (${acc.email})`}
+                    >
+                      <span
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          color: 'var(--text-main)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          maxWidth: '100%'
+                        }}
+                      >
+                        {acc.name}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '10.5px',
+                          fontWeight: 400,
+                          color: 'var(--text-secondary)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          maxWidth: '100%'
+                        }}
+                      >
+                        {acc.meta}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

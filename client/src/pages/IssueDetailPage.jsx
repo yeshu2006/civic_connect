@@ -125,7 +125,7 @@ export default function IssueDetailPage() {
   const isReporter = user?._id && issue.reportedBy?._id && user._id === issue.reportedBy._id;
   const canManage = isSuperAdmin || (isDeptAdmin && user.department === issue.department);
   const canDelete = isSuperAdmin || (isReporter && issue.status === 'Reported');
-  const [lon, lat] = issue.location?.coordinates || [-122.4194, 37.7749];
+  const [lon, lat] = issue.location?.coordinates || [77.5946, 12.9716];
 
   return (
     <div className="page-container" style={{ maxWidth: 1040 }}>

@@ -39,7 +39,7 @@ export default function LeafletMap({
   issues = [],
   selectedIssue = null,
   onSelectIssue,
-  center = [37.7749, -122.4194],
+  center = [12.9716, 77.5946],
   zoom = 13,
   height = '500px',
   isPicker = false,

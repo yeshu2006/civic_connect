@@ -55,7 +55,6 @@ export async function compressImageForLowBandwidth(file, options = {}) {
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, width, height);
 
-        const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
         canvas.toBlob(
           (blob) => {
             if (!blob || blob.size >= file.size) {

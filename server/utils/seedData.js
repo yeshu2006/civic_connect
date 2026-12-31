@@ -1,496 +1,568 @@
-import User, { DEPARTMENTS } from '../models/User.js';
+import User from '../models/User.js';
 import Issue from '../models/Issue.js';
 import Vote from '../models/Vote.js';
 
-export const seedInitialData = async () => {
+export const INDIAN_DEMO_USERS = [
+  // Super Admins
+  {
+    name: 'Rajesh Kulkarni',
+    email: 'superadmin@civicconnect.org',
+    password: 'Password123!',
+    role: 'super_admin',
+    department: '',
+    phone: '+91 98201 10001'
+  },
+  {
+    name: 'Ananya Deshmukh',
+    email: 'ananya.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'super_admin',
+    department: '',
+    phone: '+91 98201 10002'
+  },
+
+  // Department Admins (All 8 Civic Sectors)
+  {
+    name: 'Arjun Mehta',
+    email: 'roads.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Roads and Infrastructure',
+    phone: '+91 98201 20001'
+  },
+  {
+    name: 'Kavita Nair',
+    email: 'water.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Water Supply',
+    phone: '+91 98201 20002'
+  },
+  {
+    name: 'Vikram Reddy',
+    email: 'electricity.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Electricity',
+    phone: '+91 98201 20003'
+  },
+  {
+    name: 'Sunita Verma',
+    email: 'sanitation.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Sanitation and Waste Management',
+    phone: '+91 98201 20004'
+  },
+  {
+    name: 'Suresh Iyer',
+    email: 'safety.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Public Safety',
+    phone: '+91 98201 20005'
+  },
+  {
+    name: 'Meera Joshi',
+    email: 'lighting.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Street Lighting',
+    phone: '+91 98201 20006'
+  },
+  {
+    name: 'Rohan Joshi',
+    email: 'drainage.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Drainage',
+    phone: '+91 98201 20007'
+  },
+  {
+    name: 'Deepak Rao',
+    email: 'other.admin@civicconnect.org',
+    password: 'Password123!',
+    role: 'department_admin',
+    department: 'Other',
+    phone: '+91 98201 20008'
+  },
+
+  // Citizens
+  {
+    name: 'Priya Sharma',
+    email: 'priya.sharma@gmail.com',
+    password: 'Password123!',
+    role: 'citizen',
+    department: '',
+    phone: '+91 98450 30001'
+  },
+  {
+    name: 'Karthik Subramanian',
+    email: 'karthik.s@gmail.com',
+    password: 'Password123!',
+    role: 'citizen',
+    department: '',
+    phone: '+91 98450 30002'
+  },
+  {
+    name: 'Sneha Patel',
+    email: 'sneha.patel@gmail.com',
+    password: 'Password123!',
+    role: 'citizen',
+    department: '',
+    phone: '+91 98450 30003'
+  },
+  {
+    name: 'Rahul Gupta',
+    email: 'rahul.gupta@gmail.com',
+    password: 'Password123!',
+    role: 'citizen',
+    department: '',
+    phone: '+91 98450 30004'
+  },
+  {
+    name: 'Aarti Menon',
+    email: 'aarti.menon@gmail.com',
+    password: 'Password123!',
+    role: 'citizen',
+    department: '',
+    phone: '+91 98450 30005'
+  }
+];
+
+export const buildSampleIssues = (createdUsers) => {
+  const byEmail = (email) => createdUsers.find((u) => u.email === email);
+  const byDept = (dept) => createdUsers.find((u) => u.department === dept);
+
+  const superAdmin = byEmail('superadmin@civicconnect.org');
+  const roadsAdmin = byDept('Roads and Infrastructure');
+  const waterAdmin = byDept('Water Supply');
+  const electricityAdmin = byDept('Electricity');
+  const sanitationAdmin = byDept('Sanitation and Waste Management');
+  const safetyAdmin = byDept('Public Safety');
+  const lightingAdmin = byDept('Street Lighting');
+  const drainageAdmin = byDept('Drainage');
+  const otherAdmin = byDept('Other');
+
+  const priya = byEmail('priya.sharma@gmail.com');
+  const karthik = byEmail('karthik.s@gmail.com');
+  const sneha = byEmail('sneha.patel@gmail.com');
+  const rahul = byEmail('rahul.gupta@gmail.com');
+  const aarti = byEmail('aarti.menon@gmail.com');
+
+  const day = 86400000;
+  const hour = 3600000;
+  const now = Date.now();
+
+  // GeoJSON coordinates: [longitude, latitude] centered around Bengaluru, India
+  return [
+    {
+      title: 'Deep Pothole Crater on MG Road Near Metro Pillar 42',
+      description: 'Large crater approximately 1 foot deep in the middle traffic lane near Trinity Metro Station. Several two-wheelers have skidded during evening peak traffic.',
+      imageUrl: 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=800&auto=format&fit=crop&q=80',
+      category: 'Pothole',
+      department: 'Roads and Infrastructure',
+      severity: 'High',
+      status: 'In Progress',
+      location: { type: 'Point', coordinates: [77.6197, 12.9756] },
+      address: 'MG Road, Near Metro Pillar 42, Bengaluru',
+      reportedBy: karthik._id,
+      assignedTo: roadsAdmin._id,
+      votes: 24,
+      supporters: [karthik._id, priya._id, sneha._id, rahul._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: karthik._id,
+          updatedByName: karthik.name,
+          note: 'Submitted with clear road photograph.',
+          timestamp: new Date(now - 6 * day)
+        },
+        {
+          status: 'Verified',
+          updatedBy: roadsAdmin._id,
+          updatedByName: roadsAdmin.name,
+          note: 'Ward engineer inspected crater depth and marked hazard cones.',
+          timestamp: new Date(now - 4 * day)
+        },
+        {
+          status: 'In Progress',
+          updatedBy: roadsAdmin._id,
+          updatedByName: roadsAdmin.name,
+          note: 'Cold-mix asphalt repair crew scheduled for overnight patching.',
+          timestamp: new Date(now - 1 * day)
+        }
+      ],
+      aiAnalysis: {
+        confidence: 0.96,
+        suggestedTitle: 'Deep Pothole on Main Road',
+        suggestedDepartment: 'Roads and Infrastructure',
+        suggestedSeverity: 'High',
+        summary: 'Severe asphalt depression posing high accident risk for commuters.',
+        detectedTags: ['pothole', 'traffic_risk', 'asphalt']
+      }
+    },
+    {
+      title: 'Major Drinking Water Pipe Burst in Indiranagar 100ft Road',
+      description: 'Clean Cauvery water is gushing continuously onto the footpath from a ruptured underground main pipeline near 12th Main junction. Nearby homes have low water pressure.',
+      imageUrl: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800&auto=format&fit=crop&q=80',
+      category: 'Water Leak',
+      department: 'Water Supply',
+      severity: 'Critical',
+      status: 'Verified',
+      location: { type: 'Point', coordinates: [77.6412, 12.9716] },
+      address: '100 Feet Road, 12th Main, Indiranagar, Bengaluru',
+      reportedBy: priya._id,
+      assignedTo: waterAdmin._id,
+      votes: 36,
+      supporters: [priya._id, karthik._id, aarti._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: priya._id,
+          updatedByName: priya.name,
+          note: 'Urgent report: continuous clean water wastage flooding pavement.',
+          timestamp: new Date(now - 2 * day)
+        },
+        {
+          status: 'Verified',
+          updatedBy: waterAdmin._id,
+          updatedByName: waterAdmin.name,
+          note: 'Emergency valve isolation crew dispatched to site.',
+          timestamp: new Date(now - 10 * hour)
+        }
+      ],
+      aiAnalysis: {
+        confidence: 0.95,
+        suggestedTitle: 'Main Water Pipeline Rupture',
+        suggestedDepartment: 'Water Supply',
+        suggestedSeverity: 'Critical',
+        summary: 'High-volume water leak damaging road base and interrupting supply.',
+        detectedTags: ['water_leak', 'pipe_burst', 'flooding']
+      }
+    },
+    {
+      title: 'Sparking Overhead Power Cable Near Koramangala Bus Stand',
+      description: 'A live overhead electric wire snapped after heavy wind and is hanging dangerously low near the footpath close to Sony World signal bus shelter.',
+      imageUrl: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&auto=format&fit=crop&q=80',
+      category: 'Electrical Hazard',
+      department: 'Electricity',
+      severity: 'Critical',
+      status: 'Reported',
+      location: { type: 'Point', coordinates: [77.6245, 12.9352] },
+      address: '80 Feet Road, Sony World Signal, Koramangala, Bengaluru',
+      reportedBy: rahul._id,
+      assignedTo: electricityAdmin._id,
+      votes: 42,
+      supporters: [rahul._id, priya._id, karthik._id, sneha._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: rahul._id,
+          updatedByName: rahul.name,
+          note: 'Pedestrians warned to avoid footpath near the sparking wire.',
+          timestamp: new Date(now - 5 * hour)
+        }
+      ],
+      aiAnalysis: {
+        confidence: 0.98,
+        suggestedTitle: 'Exposed Live Electrical Cable',
+        suggestedDepartment: 'Electricity',
+        suggestedSeverity: 'Critical',
+        summary: 'Immediate electrocution and fire hazard requiring urgent shutdown.',
+        detectedTags: ['live_wire', 'electrocution_hazard', 'urgent']
+      }
+    },
+    {
+      title: 'Overflowing Garbage Bins in Jayanagar 4th Block Market Lane',
+      description: 'Uncollected organic and plastic waste spilling out onto the pedestrian lane behind the vegetable market, causing foul smell and stray dog menace.',
+      imageUrl: 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?w=800&auto=format&fit=crop&q=80',
+      category: 'Waste Overflow',
+      department: 'Sanitation and Waste Management',
+      severity: 'Medium',
+      status: 'Resolved',
+      location: { type: 'Point', coordinates: [77.5838, 12.9299] },
+      address: 'Jayanagar 4th Block Shopping Complex, Bengaluru',
+      reportedBy: sneha._id,
+      assignedTo: sanitationAdmin._id,
+      votes: 17,
+      supporters: [sneha._id, aarti._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: sneha._id,
+          updatedByName: sneha.name,
+          note: 'Reported overflow blocking morning shoppers.',
+          timestamp: new Date(now - 14 * day)
+        },
+        {
+          status: 'Verified',
+          updatedBy: sanitationAdmin._id,
+          updatedByName: sanitationAdmin.name,
+          note: 'Health inspector confirmed missed pickup schedule.',
+          timestamp: new Date(now - 12 * day)
+        },
+        {
+          status: 'In Progress',
+          updatedBy: sanitationAdmin._id,
+          updatedByName: sanitationAdmin.name,
+          note: 'Compactor truck deployed for bulk clearance.',
+          timestamp: new Date(now - 11 * day)
+        },
+        {
+          status: 'Resolved',
+          updatedBy: sanitationAdmin._id,
+          updatedByName: sanitationAdmin.name,
+          note: 'Area completely cleared, disinfected, and fresh bins placed.',
+          timestamp: new Date(now - 9 * day)
+        }
+      ],
+      resolutionNotes: 'Market lane cleared and sanitized by Ward 168 waste management team.',
+      resolutionImageUrl: 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=800&auto=format&fit=crop&q=80',
+      aiAnalysis: {
+        confidence: 0.92,
+        suggestedTitle: 'Overflowing Municipal Garbage',
+        suggestedDepartment: 'Sanitation and Waste Management',
+        suggestedSeverity: 'Medium',
+        summary: 'Accumulated solid waste blocking public market walkway.',
+        detectedTags: ['garbage', 'sanitation', 'waste']
+      }
+    },
+    {
+      title: 'Streetlight Cluster Out Along Cubbon Park Jogging Track',
+      description: 'Five consecutive LED poles along the eastern perimeter walkway have stopped working, making the path completely dark after 6:30 PM.',
+      imageUrl: 'https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=800&auto=format&fit=crop&q=80',
+      category: 'Streetlight Out',
+      department: 'Street Lighting',
+      severity: 'Medium',
+      status: 'In Progress',
+      location: { type: 'Point', coordinates: [77.5929, 12.9763] },
+      address: 'Kasturba Road Entrance, Cubbon Park, Bengaluru',
+      reportedBy: aarti._id,
+      assignedTo: lightingAdmin._id,
+      votes: 21,
+      supporters: [aarti._id, priya._id, karthik._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: aarti._id,
+          updatedByName: aarti.name,
+          note: 'Evening walkers reported poor visibility.',
+          timestamp: new Date(now - 5 * day)
+        },
+        {
+          status: 'Verified',
+          updatedBy: lightingAdmin._id,
+          updatedByName: lightingAdmin.name,
+          note: 'Faulty feeder box timer identified.',
+          timestamp: new Date(now - 3 * day)
+        },
+        {
+          status: 'In Progress',
+          updatedBy: lightingAdmin._id,
+          updatedByName: lightingAdmin.name,
+          note: 'Electrical technician replacing LED drivers and relay switch.',
+          timestamp: new Date(now - 1 * day)
+        }
+      ]
+    },
+    {
+      title: 'Missing Stormwater Drain Cover on Outer Ring Road',
+      description: 'Heavy iron grate is missing from the roadside stormwater drain near Bellandur signal, leaving a deep open cavity directly in the two-wheeler lane.',
+      imageUrl: 'https://images.unsplash.com/photo-1519817914152-22d216bb9170?w=800&auto=format&fit=crop&q=80',
+      category: 'Drainage Issue',
+      department: 'Drainage',
+      severity: 'Critical',
+      status: 'Verified',
+      location: { type: 'Point', coordinates: [77.6746, 12.9279] },
+      address: 'Outer Ring Road, Near Bellandur Signal, Bengaluru',
+      reportedBy: karthik._id,
+      assignedTo: drainageAdmin._id,
+      votes: 33,
+      supporters: [karthik._id, rahul._id, sneha._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: karthik._id,
+          updatedByName: karthik.name,
+          note: 'Open manhole poses severe hazard during rain.',
+          timestamp: new Date(now - 2 * day)
+        },
+        {
+          status: 'Verified',
+          updatedBy: drainageAdmin._id,
+          updatedByName: drainageAdmin.name,
+          note: 'Temporary barricades placed; replacement RCC slab ordered.',
+          timestamp: new Date(now - 12 * hour)
+        }
+      ]
+    },
+    {
+      title: 'Damaged Crash Barrier on Hebbal Flyover Service Ramp',
+      description: 'A tempo collision bent nearly 20 feet of steel guardrail on the outer curve of the service ramp descending toward the main road.',
+      imageUrl: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80',
+      category: 'Guardrail Damage',
+      department: 'Public Safety',
+      severity: 'High',
+      status: 'In Progress',
+      location: { type: 'Point', coordinates: [77.5913, 13.0358] },
+      address: 'Hebbal Flyover Service Road, North Bengaluru',
+      reportedBy: rahul._id,
+      assignedTo: safetyAdmin._id,
+      votes: 15,
+      supporters: [rahul._id, priya._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: rahul._id,
+          updatedByName: rahul.name,
+          note: 'Guardrail detached from concrete anchor bolts.',
+          timestamp: new Date(now - 7 * day)
+        },
+        {
+          status: 'Verified',
+          updatedBy: safetyAdmin._id,
+          updatedByName: safetyAdmin.name,
+          note: 'Safety inspection flagged sharp protruding metal edge.',
+          timestamp: new Date(now - 5 * day)
+        },
+        {
+          status: 'In Progress',
+          updatedBy: safetyAdmin._id,
+          updatedByName: safetyAdmin.name,
+          note: 'Welding and replacement railing team mobilized.',
+          timestamp: new Date(now - 2 * day)
+        }
+      ]
+    },
+    {
+      title: 'Broken Footpath Slabs Near Malleshwaram 8th Cross',
+      description: 'Tree roots pushed up multiple cement footpath slabs outside the school gate, making it unsafe for senior citizens and students walking to class.',
+      imageUrl: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=800&auto=format&fit=crop&q=80',
+      category: 'Sidewalk Defect',
+      department: 'Roads and Infrastructure',
+      severity: 'Medium',
+      status: 'Reported',
+      location: { type: 'Point', coordinates: [77.5712, 13.0031] },
+      address: '8th Cross, Sampige Road, Malleshwaram, Bengaluru',
+      reportedBy: priya._id,
+      assignedTo: roadsAdmin._id,
+      votes: 9,
+      supporters: [priya._id, aarti._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: priya._id,
+          updatedByName: priya.name,
+          note: 'Schoolchildren tripping over uneven stone slabs.',
+          timestamp: new Date(now - 3 * day)
+        }
+      ]
+    },
+    {
+      title: 'Waterlogging and Blocked Drain in HSR Layout Sector 2',
+      description: 'Stagnant rainwater has accumulated across half the street for two days due to plastic debris clogging the roadside drain inlet.',
+      imageUrl: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800&auto=format&fit=crop&q=80',
+      category: 'Drainage Blockage',
+      department: 'Drainage',
+      severity: 'High',
+      status: 'Reported',
+      location: { type: 'Point', coordinates: [77.6476, 12.9116] },
+      address: '27th Main, HSR Layout Sector 2, Bengaluru',
+      reportedBy: sneha._id,
+      assignedTo: drainageAdmin._id,
+      votes: 19,
+      supporters: [sneha._id, rahul._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: sneha._id,
+          updatedByName: sneha.name,
+          note: 'Breeding mosquitoes and slowing traffic near apartment gate.',
+          timestamp: new Date(now - 1 * day)
+        }
+      ]
+    },
+    {
+      title: 'Fallen Tree Branch Blocking Whitefield Main Road Lane',
+      description: 'A large dried branch fell onto the left lane after heavy rain, forcing buses and cars to swerve suddenly.',
+      imageUrl: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&auto=format&fit=crop&q=80',
+      category: 'Road Obstruction',
+      department: 'Other',
+      severity: 'Low',
+      status: 'Resolved',
+      location: { type: 'Point', coordinates: [77.7499, 12.9698] },
+      address: 'ITPL Main Road, Whitefield, Bengaluru',
+      reportedBy: aarti._id,
+      assignedTo: otherAdmin._id,
+      votes: 12,
+      supporters: [aarti._id, karthik._id],
+      statusHistory: [
+        {
+          status: 'Reported',
+          updatedBy: aarti._id,
+          updatedByName: aarti.name,
+          note: 'Branch blocking left turning lane.',
+          timestamp: new Date(now - 20 * day)
+        },
+        {
+          status: 'Verified',
+          updatedBy: superAdmin._id,
+          updatedByName: superAdmin.name,
+          note: 'Forest cell team notified.',
+          timestamp: new Date(now - 19 * day)
+        },
+        {
+          status: 'Resolved',
+          updatedBy: otherAdmin._id,
+          updatedByName: otherAdmin.name,
+          note: 'Branch cut and cleared from roadway.',
+          timestamp: new Date(now - 18 * day)
+        }
+      ],
+      resolutionNotes: 'Fallen branch trimmed, cleared, and transported for composting.'
+    }
+  ];
+};
+
+export const seedInitialData = async ({ forceReset = false, includeSampleIssues = process.env.SEED_SAMPLE_ISSUES === 'true' } = {}) => {
   try {
-    const hasSuperAdmin = await User.findOne({ email: 'superadmin@civicconnect.org' });
-    if (hasSuperAdmin) {
-      console.log('CivicConnect core demo users already seeded.');
-      return;
+    if (forceReset) {
+      console.log('Clearing all existing data (votes, issues, users)...');
+      await Promise.all([
+        Vote.deleteMany({}),
+        Issue.deleteMany({}),
+        User.deleteMany({})
+      ]);
+      console.log('Previous database records deleted.');
+    } else {
+      const existingCount = await User.countDocuments();
+      if (existingCount > 0) {
+        console.log('CivicConnect demo users already seeded.');
+        return;
+      }
     }
 
-    console.log('Seeding initial CivicConnect database with realistic users and issues...');
-
-    // 1. Create Admins and Citizens
-    const usersToCreate = [
-      {
-        name: 'Super Admin Officer',
-        email: 'superadmin@civicconnect.org',
-        password: 'Password123!',
-        role: 'super_admin',
-        department: '',
-        phone: '+1 555-0100'
-      },
-      {
-        name: 'Sarah Mitchell (Roads Admin)',
-        email: 'roads.admin@civicconnect.org',
-        password: 'Password123!',
-        role: 'department_admin',
-        department: 'Roads and Infrastructure',
-        phone: '+1 555-0101'
-      },
-      {
-        name: 'James Reynolds (Water Admin)',
-        email: 'water.admin@civicconnect.org',
-        password: 'Password123!',
-        role: 'department_admin',
-        department: 'Water Supply',
-        phone: '+1 555-0102'
-      },
-      {
-        name: 'Elena Rostova (Electricity Admin)',
-        email: 'electricity.admin@civicconnect.org',
-        password: 'Password123!',
-        role: 'department_admin',
-        department: 'Electricity',
-        phone: '+1 555-0103'
-      },
-      {
-        name: 'Carlos Ortiz (Sanitation Admin)',
-        email: 'sanitation.admin@civicconnect.org',
-        password: 'Password123!',
-        role: 'department_admin',
-        department: 'Sanitation and Waste Management',
-        phone: '+1 555-0104'
-      },
-      {
-        name: 'David Vance (Safety Admin)',
-        email: 'safety.admin@civicconnect.org',
-        password: 'Password123!',
-        role: 'department_admin',
-        department: 'Public Safety',
-        phone: '+1 555-0105'
-      },
-      {
-        name: 'Maya Lin (Lighting Admin)',
-        email: 'lighting.admin@civicconnect.org',
-        password: 'Password123!',
-        role: 'department_admin',
-        department: 'Street Lighting',
-        phone: '+1 555-0106'
-      },
-      {
-        name: 'Marcus Thorne (Drainage Admin)',
-        email: 'drainage.admin@civicconnect.org',
-        password: 'Password123!',
-        role: 'department_admin',
-        department: 'Drainage',
-        phone: '+1 555-0107'
-      },
-      {
-        name: 'Bairla Yeshwanth',
-        email: 'yeshwanth3006@gmail.com',
-        password: 'Password123!',
-        role: 'super_admin',
-        department: '',
-        phone: '+1 555-0108'
-      },
-      {
-        name: 'Government Super Admin',
-        email: 'admin@gov.com',
-        password: 'Password123!',
-        role: 'super_admin',
-        department: '',
-        phone: '+1 555-0109'
-      },
-      {
-        name: 'Platform Administrator',
-        email: 'admin@gmail.com',
-        password: 'Password123!',
-        role: 'super_admin',
-        department: '',
-        phone: '+1 555-0110'
-      },
-      {
-        name: 'Alex Johnson',
-        email: 'alex.citizen@gmail.com',
-        password: 'Password123!',
-        role: 'citizen',
-        phone: '+1 555-0201'
-      },
-      {
-        name: 'Priya Sharma',
-        email: 'priya.civic@gmail.com',
-        password: 'Password123!',
-        role: 'citizen',
-        phone: '+1 555-0202'
-      },
-      {
-        name: 'Marcus Vance',
-        email: 'marcus.v@gmail.com',
-        password: 'Password123!',
-        role: 'citizen',
-        phone: '+1 555-0203'
-      },
-      {
-        name: 'Test Citizen',
-        email: 'citizen@test.com',
-        password: 'Password123!',
-        role: 'citizen',
-        phone: '+1 555-0204'
-      }
-    ];
-
+    console.log('Seeding CivicConnect database with Indian demo users...');
     const createdUsers = [];
-    for (const u of usersToCreate) {
+    for (const u of INDIAN_DEMO_USERS) {
       let existing = await User.findOne({ email: u.email });
       if (!existing) {
         existing = await User.create(u);
       }
       createdUsers.push(existing);
     }
-    const superAdmin = createdUsers.find((u) => u.role === 'super_admin');
-    const roadsAdmin = createdUsers.find((u) => u.department === 'Roads and Infrastructure');
-    const waterAdmin = createdUsers.find((u) => u.department === 'Water Supply');
-    const electricityAdmin = createdUsers.find((u) => u.department === 'Electricity');
-    const sanitationAdmin = createdUsers.find((u) => u.department === 'Sanitation and Waste Management');
-    const alex = createdUsers.find((u) => u.email === 'alex.citizen@gmail.com');
-    const priya = createdUsers.find((u) => u.email === 'priya.civic@gmail.com');
-    const marcus = createdUsers.find((u) => u.email === 'marcus.v@gmail.com');
 
-    console.log(`Core user & admin accounts verified (${createdUsers.length} accounts).`);
+    console.log(`Seeded ${createdUsers.length} Indian user & admin accounts.`);
 
-    // Only seed sample complaints if explicitly requested via environment variable
-    if (process.env.SEED_SAMPLE_ISSUES !== 'true') {
-      console.log('Skipping sample complaints creation (SEED_SAMPLE_ISSUES is not enabled). Database ready with users & admins.');
-      return;
+    if (!includeSampleIssues) {
+      console.log('Skipping sample issues creation.');
+      return { usersCount: createdUsers.length, issuesCount: 0, votesCount: 0 };
     }
 
-    // Sample Issues coordinates centered around San Francisco / Bay area (37.7749, -122.4194)
-    // GeoJSON: [longitude, latitude]
-    const sampleIssues = [
-      {
-        title: 'Deep Hazardous Pothole on Market & 5th St',
-        description: 'Large crater approximately 12 inches deep in the second traffic lane. Two vehicles have already suffered rim damage. High traffic hazard during peak hours.',
-        imageUrl: 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=800&auto=format&fit=crop&q=80',
-        category: 'Pothole',
-        department: 'Roads and Infrastructure',
-        severity: 'High',
-        status: 'In Progress',
-        location: {
-          type: 'Point',
-          coordinates: [-122.4075, 37.7831]
-        },
-        address: '501 Market Street, Financial District',
-        reportedBy: alex._id,
-        assignedTo: roadsAdmin._id,
-        votes: 14,
-        supporters: [alex._id, priya._id, marcus._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: alex._id,
-            updatedByName: alex.name,
-            note: 'Reported with photograph.',
-            timestamp: new Date(Date.now() - 5 * 86400000)
-          },
-          {
-            status: 'Verified',
-            updatedBy: roadsAdmin._id,
-            updatedByName: roadsAdmin.name,
-            note: 'Field supervisor verified depth and safety hazard.',
-            timestamp: new Date(Date.now() - 3 * 86400000)
-          },
-          {
-            status: 'In Progress',
-            updatedBy: roadsAdmin._id,
-            updatedByName: roadsAdmin.name,
-            note: 'Asphalt resurfacing crew dispatched for overnight patch work.',
-            timestamp: new Date(Date.now() - 1 * 86400000)
-          }
-        ],
-        aiAnalysis: {
-          confidence: 0.96,
-          suggestedTitle: 'Pothole on Asphalt Roadway',
-          suggestedDepartment: 'Roads and Infrastructure',
-          suggestedSeverity: 'High',
-          summary: 'Severe road depression posing collision and tire damage risks.',
-          detectedTags: ['pothole', 'traffic_risk', 'asphalt']
-        }
-      },
-      {
-        title: 'High Pressure Water Main Burst on Pine Street',
-        description: 'Clean municipal water gushing onto sidewalk and roadway from cracked main line. Water pressure in adjacent residential buildings has dropped severely.',
-        imageUrl: 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?w=800&auto=format&fit=crop&q=80',
-        category: 'Water Leak',
-        department: 'Water Supply',
-        severity: 'Critical',
-        status: 'Verified',
-        location: {
-          type: 'Point',
-          coordinates: [-122.4112, 37.791]
-        },
-        address: '840 Pine Street, Nob Hill',
-        reportedBy: priya._id,
-        assignedTo: waterAdmin._id,
-        votes: 27,
-        supporters: [alex._id, priya._id, marcus._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: priya._id,
-            updatedByName: priya.name,
-            note: 'Urgent citizen report: flooding sidewalk.',
-            timestamp: new Date(Date.now() - 2 * 86400000)
-          },
-          {
-            status: 'Verified',
-            updatedBy: waterAdmin._id,
-            updatedByName: waterAdmin.name,
-            note: 'Emergency valve isolation team on route.',
-            timestamp: new Date(Date.now() - 1 * 86400000)
-          }
-        ],
-        aiAnalysis: {
-          confidence: 0.95,
-          suggestedTitle: 'Major Water Pipe Rupture',
-          suggestedDepartment: 'Water Supply',
-          suggestedSeverity: 'Critical',
-          summary: 'Continuous water loss eroding pavement foundation.',
-          detectedTags: ['flooding', 'pipe_burst', 'water_loss']
-        }
-      },
-      {
-        title: 'Downed Live Electrical Cable Near Bus Stop',
-        description: 'Overhead electrical power line snapped and is dangling 3 feet above sidewalk next to Muni bus shelter. Sparks observed intermittently.',
-        imageUrl: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&auto=format&fit=crop&q=80',
-        category: 'Electrical Hazard',
-        department: 'Electricity',
-        severity: 'Critical',
-        status: 'Reported',
-        location: {
-          type: 'Point',
-          coordinates: [-122.4185, 37.7765]
-        },
-        address: '1200 Mission St at 8th St, SoMa',
-        reportedBy: marcus._id,
-        assignedTo: electricityAdmin._id,
-        votes: 38,
-        supporters: [alex._id, priya._id, marcus._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: marcus._id,
-            updatedByName: marcus.name,
-            note: 'Citizens keeping pedestrians away from dangling cable.',
-            timestamp: new Date(Date.now() - 4 * 3600000)
-          }
-        ],
-        aiAnalysis: {
-          confidence: 0.98,
-          suggestedTitle: 'Exposed High Voltage Wire',
-          suggestedDepartment: 'Electricity',
-          suggestedSeverity: 'Critical',
-          summary: 'Extreme life safety hazard from energized electrical line.',
-          detectedTags: ['electrocution_hazard', 'live_wire', 'public_danger']
-        }
-      },
-      {
-        title: 'Overflowing Commercial Trash Bins Blocking Alleyway',
-        description: 'Excessive solid waste and rotting food rubbish spilling out onto pedestrian passageway. Attracting pests and creating unpleasant stench.',
-        imageUrl: 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?w=800&auto=format&fit=crop&q=80',
-        category: 'Waste Overflow',
-        department: 'Sanitation and Waste Management',
-        severity: 'Medium',
-        status: 'Resolved',
-        location: {
-          type: 'Point',
-          coordinates: [-122.4048, 37.7952]
-        },
-        address: 'Grant Ave & Commercial St, Chinatown',
-        reportedBy: alex._id,
-        assignedTo: sanitationAdmin._id,
-        votes: 8,
-        supporters: [alex._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: alex._id,
-            updatedByName: alex.name,
-            note: 'Reported by local resident.',
-            timestamp: new Date(Date.now() - 10 * 86400000)
-          },
-          {
-            status: 'Verified',
-            updatedBy: sanitationAdmin._id,
-            updatedByName: sanitationAdmin.name,
-            note: 'Inspector confirmed commercial violation.',
-            timestamp: new Date(Date.now() - 8 * 86400000)
-          },
-          {
-            status: 'In Progress',
-            updatedBy: sanitationAdmin._id,
-            updatedByName: sanitationAdmin.name,
-            note: 'Sanitation sweep truck dispatched.',
-            timestamp: new Date(Date.now() - 7 * 86400000)
-          },
-          {
-            status: 'Resolved',
-            updatedBy: sanitationAdmin._id,
-            updatedByName: sanitationAdmin.name,
-            note: 'Debris completely cleared and pressure washed. Merchant cited.',
-            timestamp: new Date(Date.now() - 6 * 86400000)
-          }
-        ],
-        resolutionNotes: 'Commercial alleyway cleared, sanitized, and washed by municipal sanitation crew #4.',
-        resolutionImageUrl: 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=800&auto=format&fit=crop&q=80',
-        aiAnalysis: {
-          confidence: 0.92,
-          suggestedTitle: 'Solid Waste Overflow',
-          suggestedDepartment: 'Sanitation and Waste Management',
-          suggestedSeverity: 'Medium',
-          summary: 'Accumulation of uncontained domestic/commercial waste.',
-          detectedTags: ['garbage', 'sanitation', 'litter']
-        }
-      },
-      {
-        title: 'Broken Streetlamp Cluster Leaving Park Perimeter Dark',
-        description: 'Three consecutive decorative streetlights along the park walkway have failed. Path is completely unlit creating safety and visibility hazards after dark.',
-        imageUrl: 'https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=800&auto=format&fit=crop&q=80',
-        category: 'Streetlight Out',
-        department: 'Street Lighting',
-        severity: 'Medium',
-        status: 'In Progress',
-        location: {
-          type: 'Point',
-          coordinates: [-122.428, 37.769]
-        },
-        address: 'Dolores Park Perimeter Path, Mission District',
-        reportedBy: priya._id,
-        assignedTo: roadsAdmin._id,
-        votes: 19,
-        supporters: [priya._id, marcus._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: priya._id,
-            updatedByName: priya.name,
-            note: 'Night walkers report pitch black walkway.',
-            timestamp: new Date(Date.now() - 4 * 86400000)
-          },
-          {
-            status: 'Verified',
-            updatedBy: superAdmin._id,
-            updatedByName: superAdmin.name,
-            note: 'Photocell sensor fault confirmed.',
-            timestamp: new Date(Date.now() - 2 * 86400000)
-          },
-          {
-            status: 'In Progress',
-            updatedBy: superAdmin._id,
-            updatedByName: superAdmin.name,
-            note: 'Replacement LED driver fixtures scheduled.',
-            timestamp: new Date(Date.now() - 1 * 86400000)
-          }
-        ]
-      },
-      {
-        title: 'Missing Storm Drain Grate on 16th Street',
-        description: 'The cast iron storm water drain cover is missing or fallen into the catch basin, leaving an open 2x3 foot pit in the bicycle lane.',
-        imageUrl: 'https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?w=800&auto=format&fit=crop&q=80',
-        category: 'Drainage Issue',
-        department: 'Drainage',
-        severity: 'Critical',
-        status: 'Verified',
-        location: {
-          type: 'Point',
-          coordinates: [-122.4195, 37.765]
-        },
-        address: '3200 16th Street, Mission District',
-        reportedBy: marcus._id,
-        assignedTo: roadsAdmin._id,
-        votes: 31,
-        supporters: [alex._id, priya._id, marcus._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: marcus._id,
-            updatedByName: marcus.name,
-            note: 'Cyclist almost fell into open hole.',
-            timestamp: new Date(Date.now() - 1 * 86400000)
-          },
-          {
-            status: 'Verified',
-            updatedBy: roadsAdmin._id,
-            updatedByName: roadsAdmin.name,
-            note: 'Traffic cones placed immediately around pit as interim safety measure.',
-            timestamp: new Date(Date.now() - 12 * 3600000)
-          }
-        ]
-      },
-      {
-        title: 'Damaged Guardrail on Steep Curve Hillside',
-        description: 'Vehicular impact has collapsed 25 feet of corrugated steel safety barrier. Drop-off below exceeds 40 feet.',
-        imageUrl: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80',
-        category: 'Guardrail Damage',
-        department: 'Public Safety',
-        severity: 'High',
-        status: 'In Progress',
-        location: {
-          type: 'Point',
-          coordinates: [-122.4444, 37.7554]
-        },
-        address: 'Twin Peaks Blvd at Panorama Drive',
-        reportedBy: alex._id,
-        assignedTo: superAdmin._id,
-        votes: 11,
-        supporters: [alex._id, priya._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: alex._id,
-            updatedByName: alex.name,
-            note: 'Accident aftermath debris present.',
-            timestamp: new Date(Date.now() - 6 * 86400000)
-          },
-          {
-            status: 'Verified',
-            updatedBy: superAdmin._id,
-            updatedByName: superAdmin.name,
-            note: 'Structural barrier integrity compromised.',
-            timestamp: new Date(Date.now() - 5 * 86400000)
-          },
-          {
-            status: 'In Progress',
-            updatedBy: superAdmin._id,
-            updatedByName: superAdmin.name,
-            note: 'Contractor ordering replacement galvanized posts and rail.',
-            timestamp: new Date(Date.now() - 2 * 86400000)
-          }
-        ]
-      },
-      {
-        title: 'Severely Broken Concrete Sidewalk Slab',
-        description: 'Tree roots have uplifted the concrete sidewalk slab by over 4 inches, creating an inaccessible tripping hazard for elderly pedestrians and wheelchairs.',
-        imageUrl: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=800&auto=format&fit=crop&q=80',
-        category: 'Sidewalk Defect',
-        department: 'Roads and Infrastructure',
-        severity: 'Medium',
-        status: 'Reported',
-        location: {
-          type: 'Point',
-          coordinates: [-122.435, 37.785]
-        },
-        address: '1940 Fillmore Street, Pacific Heights',
-        reportedBy: priya._id,
-        votes: 6,
-        supporters: [priya._id],
-        statusHistory: [
-          {
-            status: 'Reported',
-            updatedBy: priya._id,
-            updatedByName: priya.name,
-            note: 'Pedestrian trip reported by community neighbor.',
-            timestamp: new Date(Date.now() - 3 * 86400000)
-          }
-        ]
-      }
-    ];
-
+    const sampleIssues = buildSampleIssues(createdUsers);
     const createdIssues = await Issue.create(sampleIssues);
 
-    // Create Vote records to keep data model consistent
     const votesToCreate = [];
     createdIssues.forEach((issue) => {
       (issue.supporters || []).forEach((userId) => {
@@ -506,8 +578,14 @@ export const seedInitialData = async () => {
       await Vote.create(votesToCreate);
     }
 
-    console.log(`Seeding complete: ${createdUsers.length} users and ${createdIssues.length} issues created with full history and votes.`);
+    console.log(`Seeding complete: ${createdUsers.length} users, ${createdIssues.length} issues, ${votesToCreate.length} votes.`);
+    return {
+      usersCount: createdUsers.length,
+      issuesCount: createdIssues.length,
+      votesCount: votesToCreate.length
+    };
   } catch (err) {
     console.error('Error during data seeding:', err);
+    throw err;
   }
 };

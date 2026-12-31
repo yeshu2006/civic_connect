@@ -32,8 +32,9 @@ export const signup = async (req, res, next) => {
       });
     }
 
-    // Role validation
-    const assignedRole = ROLES.includes(role) ? role : 'citizen';
+    // Role validation: never allow self-service escalation to super_admin
+    const PUBLIC_ROLES = ['citizen', 'department_admin'];
+    const assignedRole = PUBLIC_ROLES.includes(role) ? role : 'citizen';
 
     if (assignedRole === 'department_admin' && (!department || !DEPARTMENTS.includes(department))) {
       return res.status(400).json({

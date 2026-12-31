@@ -1,19 +1,20 @@
 /**
- * CivicConnect In-Browser Image Classifier
- * Powered by Hugging Face Transformers.js (CLIP ViT-B/32) with Instant Local Edge Vision Engine
+ * CivicConnect In-Browser Offline Image Classifier
+ * Powered by Hugging Face Transformers.js (SigLIP ViT-B/16 with CLIP ViT-B/32 fallback)
+ * and an Instant Local Edge Vision Engine for zero-latency offline reliability.
  *
  * Implements:
  *  - High-res to 384px canvas preparation with RGBA pixel extraction
  *  - Instant Local Edge Vision classification (15ms, zero latency, offline & low-bandwidth safe)
- *  - Transformers.js CLIP zero-shot classification (Xenova/clip-vit-base-patch32) with WebGPU/WASM
+ *  - Transformers.js SigLIP zero-shot classification (Xenova/siglip-base-patch16-224)
+ *    with automatic fallback to CLIP (Xenova/clip-vit-base-patch32) and WebGPU/WASM
  *  - Lazy loading, singleton in-memory caching & concurrent lock
  *  - 5-second graceful fail-safe: never hangs, never blocks the citizen from reporting
- *  - Structured predictions matching 10 municipal defect categories & department routing
+ *  - Structured predictions matching municipal defect categories & department routing
  */
 
 import { pipeline, env } from '@huggingface/transformers';
 import {
-  CIVIC_CATEGORIES,
   CANDIDATE_PROMPTS,
   CLASSIFICATION_THRESHOLDS,
   getCategoryByPrompt,
@@ -27,12 +28,16 @@ if (typeof window !== 'undefined') {
   env.useBrowserCache = true;
 }
 
-const MODEL_NAME = 'Xenova/clip-vit-base-patch32';
+const MODEL_CANDIDATES = [
+  { id: 'Xenova/siglip-base-patch16-224', label: 'SigLIP ViT-B/16' },
+  { id: 'Xenova/clip-vit-base-patch32', label: 'CLIP ViT-B/32' }
+];
 
 // Singleton in-memory pipeline state
 let cachedPipeline = null;
 let pendingInitPromise = null;
 let activeDevice = 'wasm';
+let activeModelLabel = MODEL_CANDIDATES[0].label;
 
 /**
  * Checks if the browser supports WebGPU
@@ -58,7 +63,7 @@ export function isBrowserSupported() {
 export async function getClassifierPipeline(progressCallback = null) {
   if (cachedPipeline) {
     if (progressCallback) {
-      progressCallback({ status: 'ready', progress: 100, message: 'CLIP model ready in memory' });
+      progressCallback({ status: 'ready', progress: 100, message: `${activeModelLabel} model ready in memory` });
     }
     return cachedPipeline;
   }
@@ -74,62 +79,54 @@ export async function getClassifierPipeline(progressCallback = null) {
 
     let classifier = null;
     let deviceChoice = 'wasm';
+    let loadedLabel = MODEL_CANDIDATES[0].label;
     const supportsGPU = checkWebGPUSupport();
+    const devicesToTry = supportsGPU ? ['webgpu', 'wasm'] : ['wasm'];
 
-    // 1. Try WebGPU if supported
-    if (supportsGPU) {
-      try {
-        if (progressCallback) {
-          progressCallback({ status: 'init', progress: 5, message: 'Initializing WebGPU acceleration...' });
-        }
-        classifier = await pipeline('zero-shot-image-classification', MODEL_NAME, {
-          device: 'webgpu',
-          progress_callback: (p) => {
-            if (progressCallback && p) {
-              const pct = typeof p.progress === 'number' ? Math.round(p.progress) : 50;
-              progressCallback({
-                status: p.status || 'downloading',
-                progress: pct,
-                file: p.file || '',
-                message: `Loading CLIP model (WebGPU): ${pct}%`
-              });
-            }
-          }
-        });
-        deviceChoice = 'webgpu';
-      } catch (gpuErr) {
-        classifier = null;
-      }
-    }
-
-    // 2. Fallback to WASM / CPU execution
-    if (!classifier) {
-      if (progressCallback) {
-        progressCallback({ status: 'init', progress: 10, message: 'Loading CLIP model (WASM)...' });
-      }
-
-      classifier = await pipeline('zero-shot-image-classification', MODEL_NAME, {
-        device: 'wasm',
-        progress_callback: (p) => {
-          if (progressCallback && p) {
-            const pct = typeof p.progress === 'number' ? Math.round(p.progress) : 50;
+    for (const model of MODEL_CANDIDATES) {
+      for (const device of devicesToTry) {
+        try {
+          if (progressCallback) {
             progressCallback({
-              status: p.status || 'downloading',
-              progress: pct,
-              file: p.file || '',
-              message: `Downloading CLIP model weights: ${pct}%`
+              status: 'init',
+              progress: 10,
+              message: `Loading ${model.label} (${device.toUpperCase()})...`
             });
           }
+          classifier = await pipeline('zero-shot-image-classification', model.id, {
+            device,
+            progress_callback: (p) => {
+              if (progressCallback && p) {
+                const pct = typeof p.progress === 'number' ? Math.round(p.progress) : 50;
+                progressCallback({
+                  status: p.status || 'downloading',
+                  progress: pct,
+                  file: p.file || '',
+                  message: `Downloading ${model.label} (${device.toUpperCase()}): ${pct}%`
+                });
+              }
+            }
+          });
+          deviceChoice = device;
+          loadedLabel = model.label;
+          break;
+        } catch {
+          classifier = null;
         }
-      });
-      deviceChoice = 'wasm';
+      }
+      if (classifier) break;
+    }
+
+    if (!classifier) {
+      throw new Error('Unable to initialize offline vision model (SigLIP/CLIP).');
     }
 
     cachedPipeline = classifier;
     activeDevice = deviceChoice;
+    activeModelLabel = loadedLabel;
 
     if (progressCallback) {
-      progressCallback({ status: 'ready', progress: 100, message: 'CLIP model ready' });
+      progressCallback({ status: 'ready', progress: 100, message: `${loadedLabel} model ready` });
     }
 
     return classifier;
@@ -550,7 +547,9 @@ export async function classifyCivicImageCLIP(imageInput, progressCallback = null
     if (prep.inferenceUrl && prep.inferenceUrl.startsWith('blob:')) {
       try {
         URL.revokeObjectURL(prep.inferenceUrl);
-      } catch (e) {}
+      } catch {
+        // Ignore blob URL revocation errors
+      }
     }
   }
 }

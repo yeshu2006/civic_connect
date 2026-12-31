@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FiUser, FiMail, FiPhone, FiShield, FiSave } from 'react-icons/fi';
+import React, { useState, useEffect } from 'react';
+import { FiShield, FiSave } from 'react-icons/fi';
 import api from '../services/api.js';
 import { formatDate } from '../utils/formatters.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -12,6 +12,13 @@ export default function ProfilePage() {
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || '');
+      setPhone(user.phone || '');
+    }
+  }, [user]);
 
   if (!isAuthenticated) {
     return (

@@ -165,13 +165,13 @@ export const getIssues = async (req, res, next) => {
 
     // Sorting
     let sort = {};
+    const useSeverityRank = sortBy === 'severity';
     if (sortBy === 'votes') {
       sort = { votes: -1, createdAt: -1 };
     } else if (sortBy === 'oldest') {
       sort = { createdAt: 1 };
-    } else if (sortBy === 'severity') {
-      // Custom severity priority
-      sort = { severity: -1, createdAt: -1 };
+    } else if (useSeverityRank) {
+      sort = { severityRank: -1, createdAt: -1 };
     } else {
       // Default: newest
       sort = { createdAt: -1 };
@@ -181,16 +181,69 @@ export const getIssues = async (req, res, next) => {
     const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
     const skip = (pageNum - 1) * limitNum;
 
-    const [issues, total] = await Promise.all([
-      Issue.find(query)
-        .sort(sort)
-        .skip(skip)
-        .limit(limitNum)
-        .populate('reportedBy', 'name email avatarUrl')
-        .populate('assignedTo', 'name email department')
-        .lean(),
-      Issue.countDocuments(query)
-    ]);
+    let issues;
+    let total;
+
+    if (useSeverityRank) {
+      const [aggIssues, count] = await Promise.all([
+        Issue.aggregate([
+          { $match: query },
+          {
+            $addFields: {
+              severityRank: {
+                $switch: {
+                  branches: [
+                    { case: { $eq: ['$severity', 'Critical'] }, then: 4 },
+                    { case: { $eq: ['$severity', 'High'] }, then: 3 },
+                    { case: { $eq: ['$severity', 'Medium'] }, then: 2 },
+                    { case: { $eq: ['$severity', 'Low'] }, then: 1 }
+                  ],
+                  default: 0
+                }
+              }
+            }
+          },
+          { $sort: sort },
+          { $skip: skip },
+          { $limit: limitNum },
+          {
+            $lookup: {
+              from: 'users',
+              localField: 'reportedBy',
+              foreignField: '_id',
+              as: 'reportedBy',
+              pipeline: [{ $project: { name: 1, email: 1, avatarUrl: 1 } }]
+            }
+          },
+          {
+            $lookup: {
+              from: 'users',
+              localField: 'assignedTo',
+              foreignField: '_id',
+              as: 'assignedTo',
+              pipeline: [{ $project: { name: 1, email: 1, department: 1 } }]
+            }
+          },
+          { $unwind: { path: '$reportedBy', preserveNullAndEmptyArrays: true } },
+          { $unwind: { path: '$assignedTo', preserveNullAndEmptyArrays: true } },
+          { $project: { severityRank: 0 } }
+        ]),
+        Issue.countDocuments(query)
+      ]);
+      issues = aggIssues;
+      total = count;
+    } else {
+      [issues, total] = await Promise.all([
+        Issue.find(query)
+          .sort(sort)
+          .skip(skip)
+          .limit(limitNum)
+          .populate('reportedBy', 'name email avatarUrl')
+          .populate('assignedTo', 'name email department')
+          .lean(),
+        Issue.countDocuments(query)
+      ]);
+    }
 
     // Check voting status if user is authenticated
     let userVotedIssueIds = new Set();

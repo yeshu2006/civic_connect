@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import {
   FiShield,
   FiUsers,
@@ -10,12 +10,10 @@ import {
   FiUserCheck,
   FiSearch
 } from 'react-icons/fi';
-import StatusBadge from '../components/StatusBadge.jsx';
-import SeverityBadge from '../components/SeverityBadge.jsx';
 import StatCard from '../components/StatCard.jsx';
 import { getDepartmentsSummary, getUsers, updateUserRole } from '../services/adminService.js';
 import { getAnalyticsOverview } from '../services/analyticsService.js';
-import { DEPARTMENTS, ROLES } from '../utils/constants.js';
+import { DEPARTMENTS } from '../utils/constants.js';
 import { formatDate } from '../utils/formatters.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -23,8 +21,15 @@ import { useToast } from '../context/ToastContext.jsx';
 export default function SuperAdminPage() {
   const { isSuperAdmin } = useAuth();
   const { success, error } = useToast();
+  const location = useLocation();
 
-  const [activeTab, setActiveTab] = useState('departments'); // 'departments' | 'users'
+  const [activeTab, setActiveTab] = useState(() =>
+    location.pathname.includes('/users') ? 'users' : 'departments'
+  ); // 'departments' | 'users'
+
+  useEffect(() => {
+    setActiveTab(location.pathname.includes('/users') ? 'users' : 'departments');
+  }, [location.pathname]);
   const [departments, setDepartments] = useState([]);
   const [overview, setOverview] = useState(null);
   const [users, setUsers] = useState([]);

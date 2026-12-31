@@ -1,6 +1,8 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export default function AuthLayout() {
   return (
     <div
@@ -45,7 +47,7 @@ export default function AuthLayout() {
         className="card"
         style={{
           width: '100%',
-          maxWidth: 440,
+          maxWidth: 480,
           padding: '32px 28px',
           boxShadow: 'var(--shadow-md)'
         }}
@@ -54,7 +56,7 @@ export default function AuthLayout() {
       </div>
 
       <div style={{ marginTop: 24, fontSize: '12px', color: 'var(--text-tertiary)' }}>
-        &copy; {new Date().getFullYear()} CivicConnect Platform. All rights reserved.
+        &copy; {CURRENT_YEAR} CivicConnect Platform. All rights reserved.
       </div>
     </div>
   );

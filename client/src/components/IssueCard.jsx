@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FiMapPin, FiClock, FiThumbsUp, FiArrowUpRight, FiLayers } from 'react-icons/fi';
 import StatusBadge from './StatusBadge.jsx';
@@ -8,12 +8,21 @@ import { voteIssue, unvoteIssue } from '../services/issueService.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
+const FALLBACK_IMAGE =
+  "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='320' viewBox='0 0 600 320'%3E%3Crect width='600' height='320' fill='%23F4F4F5'/%3E%3Cg fill='%23A3A3A3' font-family='Inter,Arial,sans-serif' font-size='16' text-anchor='middle'%3E%3Ctext x='300' y='156'%3ECivic Issue Report%3C/text%3E%3Ctext x='300' y='180' font-size='12' fill='%23B4B4B4'%3ENo photo available%3C/text%3E%3C/g%3E%3C/svg%3E";
+
 export default function IssueCard({ issue, onVoteChange }) {
   const { isAuthenticated } = useAuth();
   const { error, info } = useToast();
   const [hasVoted, setHasVoted] = useState(issue.hasVoted || false);
   const [votesCount, setVotesCount] = useState(issue.votes || 0);
   const [voting, setVoting] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setHasVoted(issue.hasVoted || false);
+    setVotesCount(issue.votes || 0);
+  }, [issue.hasVoted, issue.votes]);
 
   const handleVoteToggle = async (e) => {
     e.preventDefault();
@@ -46,13 +55,13 @@ export default function IssueCard({ issue, onVoteChange }) {
     }
   };
 
-  const imageSrc = issue.imageUrl
+  const imageSrc = !imgFailed && issue.imageUrl
     ? getAssetUrl(issue.imageUrl)
-    : 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=600&auto=format&fit=crop&q=80';
+    : FALLBACK_IMAGE;
 
   return (
     <div
-      className="card"
+      className="card issue-card"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -63,12 +72,14 @@ export default function IssueCard({ issue, onVoteChange }) {
       }}
     >
       {/* Image Banner */}
-      <div style={{ position: 'relative', width: '100%', height: 160, backgroundColor: '#E5E7EB', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', width: '100%', height: 160, backgroundColor: '#F4F4F5', overflow: 'hidden' }}>
         <img
           src={imageSrc}
           alt={issue.title}
+          className="issue-card-img"
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           loading="lazy"
+          onError={() => setImgFailed(true)}
         />
         <div style={{ position: 'absolute', top: 10, left: 10, display: 'flex', gap: 6, zIndex: 2 }}>
           <StatusBadge status={issue.status} />
@@ -78,7 +89,7 @@ export default function IssueCard({ issue, onVoteChange }) {
           <div
             style={{
               position: 'absolute',
-              top: 10,
+              bottom: 10,
               right: 10,
               background: 'rgba(23, 23, 23, 0.85)',
               color: '#FFFFFF',
@@ -86,7 +97,8 @@ export default function IssueCard({ issue, onVoteChange }) {
               padding: '3px 7px',
               borderRadius: '4px',
               fontWeight: 600,
-              backdropFilter: 'blur(4px)'
+              backdropFilter: 'blur(4px)',
+              zIndex: 2
             }}
           >
             AI Verified
@@ -96,9 +108,29 @@ export default function IssueCard({ issue, onVoteChange }) {
 
       {/* Content */}
       <div style={{ padding: '16px 18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '12px', color: 'var(--primary)', fontWeight: 600, marginBottom: 6 }}>
-          <FiLayers size={13} />
-          <span>{issue.department}</span>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: '12px',
+            color: 'var(--primary)',
+            fontWeight: 600,
+            marginBottom: 6,
+            minWidth: 0
+          }}
+        >
+          <FiLayers size={13} style={{ flexShrink: 0 }} />
+          <span
+            style={{
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}
+            title={issue.department}
+          >
+            {issue.department}
+          </span>
         </div>
 
         <Link

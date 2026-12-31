@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiX, FiUploadCloud, FiCheck } from 'react-icons/fi';
+import { FiX, FiUploadCloud } from 'react-icons/fi';
 import { STATUSES } from '../utils/constants.js';
 import { updateIssueStatus } from '../services/adminService.js';
 import { useToast } from '../context/ToastContext.jsx';

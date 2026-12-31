@@ -7,8 +7,7 @@ import {
   FiMapPin,
   FiThumbsUp,
   FiArrowUpRight,
-  FiX,
-  FiLayers
+  FiX
 } from 'react-icons/fi';
 import LeafletMap from '../components/LeafletMap.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
@@ -27,8 +26,8 @@ export default function NearbyIssuesPage() {
   const [loading, setLoading] = useState(true);
   const [selectedIssue, setSelectedIssue] = useState(null);
 
-  // User Coordinates (defaulting to San Francisco metro area)
-  const [userCoords, setUserCoords] = useState({ latitude: 37.7749, longitude: -122.4194 });
+  // User Coordinates (defaulting to Bengaluru metro area)
+  const [userCoords, setUserCoords] = useState({ latitude: 12.9716, longitude: 77.5946 });
 
   // Floating Filter Controls
   const [radiusMeters, setRadiusMeters] = useState(15000);
@@ -126,17 +125,19 @@ export default function NearbyIssuesPage() {
         showHeatmap={showHeatmap}
       />
 
-      {/* Floating Top Controls (Snapchat-style minimal HUD) */}
+      {/* Floating Top Controls (offset clear of Leaflet zoom controls) */}
       <div
         style={{
           position: 'absolute',
           top: 16,
-          left: 16,
+          left: 58,
           right: 16,
           zIndex: 1000,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'flex-start',
+          gap: 10,
+          flexWrap: 'wrap',
           pointerEvents: 'none'
         }}
       >
@@ -153,14 +154,35 @@ export default function NearbyIssuesPage() {
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            fontSize: '13px'
+            fontSize: '13px',
+            flexWrap: 'wrap'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--primary)', display: 'inline-block' }} />
             <span style={{ fontWeight: 600 }}>{issues.length}</span>
-            <span style={{ color: 'var(--text-secondary)' }}>Nearby Issues</span>
+            <span style={{ color: 'var(--text-secondary)' }}>
+              {issues.length === 1 ? 'Nearby Issue' : 'Nearby Issues'}
+            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setUserCoords({ latitude: 12.9716, longitude: 77.5946 })}
+            style={{
+              border: '1px solid var(--border)',
+              background: '#FFFFFF',
+              color: 'var(--text-main)',
+              padding: '4px 10px',
+              borderRadius: '14px',
+              fontSize: '11.5px',
+              fontWeight: 600,
+              cursor: 'pointer'
+            }}
+            title="Center map on Bengaluru civic reports"
+          >
+            Bengaluru
+          </button>
 
           <button
             onClick={() => setShowHeatmap((prev) => !prev)}

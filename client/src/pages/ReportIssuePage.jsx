@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiNavigation, FiHelpCircle } from 'react-icons/fi';
+import { FiNavigation } from 'react-icons/fi';
 import LeafletMap from '../components/LeafletMap.jsx';
 import DuplicateModal from '../components/DuplicateModal.jsx';
 import IssueImageUpload from '../components/IssueImageUpload.jsx';
@@ -10,7 +10,7 @@ import { compressImageForLowBandwidth } from '../utils/imageCompressor.js';
 import { validateCivicPhotograph } from '../utils/imageQualityChecker.js';
 import { createIssue, checkDuplicates, voteIssue } from '../services/issueService.js';
 import { useImageClassification } from '../hooks/useImageClassification.js';
-import { CIVIC_CATEGORIES, getCategoryByNameOrId } from '../config/issueCategories.js';
+import { getCategoryByNameOrId } from '../config/issueCategories.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
@@ -26,8 +26,8 @@ export default function ReportIssuePage() {
   const [severity, setSeverity] = useState('Medium');
   const [category, setCategory] = useState('General');
   const [address, setAddress] = useState('');
-  const [latitude, setLatitude] = useState(37.7749);
-  const [longitude, setLongitude] = useState(-122.4194);
+  const [latitude, setLatitude] = useState(12.9716);
+  const [longitude, setLongitude] = useState(77.5946);
 
   // Image Upload & Validation State
   const [imageFile, setImageFile] = useState(null);
@@ -90,7 +90,9 @@ export default function ReportIssuePage() {
         const compressed = await compressImageForLowBandwidth(originalFile);
         setImageFile(compressed);
         setImagePreview(URL.createObjectURL(compressed));
-      } catch (e) {}
+      } catch {
+        // Ignore compression preview failure
+      }
       return;
     }
 
@@ -411,7 +413,7 @@ export default function ReportIssuePage() {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="e.g. 501 Market St, corner of 5th Ave"
+                  placeholder="e.g. MG Road, near Trinity Metro Station, Bengaluru"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                 />

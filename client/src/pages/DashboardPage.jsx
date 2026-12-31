@@ -13,11 +13,9 @@ import {
 import StatCard from '../components/StatCard.jsx';
 import IssueCard from '../components/IssueCard.jsx';
 import TrendChart from '../components/TrendChart.jsx';
-import StatusBadge from '../components/StatusBadge.jsx';
-import SeverityBadge from '../components/SeverityBadge.jsx';
+import { DashboardSkeleton } from '../components/Skeleton.jsx';
 import { getAnalyticsOverview, getDepartmentAnalytics, getMonthlyTrends } from '../services/analyticsService.js';
 import { getIssues } from '../services/issueService.js';
-import { formatRelativeTime } from '../utils/formatters.js';
 
 export default function DashboardPage() {
   const [overview, setOverview] = useState(null);
@@ -51,11 +49,7 @@ export default function DashboardPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="page-container" style={{ textAlign: 'center', paddingTop: 80 }}>
-        <div style={{ color: 'var(--text-secondary)' }}>Loading municipal dashboard metrics...</div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   const o = overview || {
@@ -163,7 +157,7 @@ export default function DashboardPage() {
                       {dept.department}
                     </span>
                     <span style={{ color: 'var(--text-secondary)' }}>
-                      {dept.total} tickets ({dept.resolutionRate}% resolved)
+                      {dept.total} {dept.total === 1 ? 'ticket' : 'tickets'} ({dept.resolutionRate}% resolved)
                     </span>
                   </div>
                   <div

@@ -1,10 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { FiSearch, FiFilter, FiLayers, FiAlertCircle } from 'react-icons/fi';
+import React, { useEffect, useState, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FiSearch, FiFilter, FiAlertCircle } from 'react-icons/fi';
 import IssueCard from '../components/IssueCard.jsx';
+import { IssuesGridSkeleton } from '../components/Skeleton.jsx';
 import { getIssues } from '../services/issueService.js';
 import { DEPARTMENTS, SEVERITIES, STATUSES } from '../utils/constants.js';
 
 export default function AllIssuesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -12,17 +17,25 @@ export default function AllIssuesPage() {
   const [totalPages, setTotalPages] = useState(1);
 
   // Filters
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  const [activeSearch, setActiveSearch] = useState(initialSearch);
   const [department, setDepartment] = useState('all');
   const [status, setStatus] = useState('all');
   const [severity, setSeverity] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
 
-  const fetchIssueList = async () => {
+  useEffect(() => {
+    const paramSearch = searchParams.get('search') || '';
+    setSearch(paramSearch);
+    setActiveSearch(paramSearch);
+    setPage(1);
+  }, [searchParams]);
+
+  const fetchIssueList = useCallback(async () => {
     setLoading(true);
     try {
       const res = await getIssues({
-        search,
+        search: activeSearch,
         department,
         status,
         severity,
@@ -41,20 +54,28 @@ export default function AllIssuesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeSearch, department, status, severity, sortBy, page]);
 
   useEffect(() => {
     fetchIssueList();
-  }, [department, status, severity, sortBy, page]);
+  }, [fetchIssueList]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    const trimmed = search.trim();
+    setActiveSearch(trimmed);
     setPage(1);
-    fetchIssueList();
+    if (trimmed) {
+      setSearchParams({ search: trimmed });
+    } else {
+      setSearchParams({});
+    }
   };
 
   const handleResetFilters = () => {
     setSearch('');
+    setActiveSearch('');
+    setSearchParams({});
     setDepartment('all');
     setStatus('all');
     setSeverity('all');
@@ -69,7 +90,7 @@ export default function AllIssuesPage() {
         <div>
           <h1 style={{ marginBottom: 4 }}>All Civic Issues</h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Browse, filter, and support municipal infrastructure reports ({total} total tickets).
+            Browse, filter, and support municipal infrastructure reports ({total} total {total === 1 ? 'ticket' : 'tickets'}).
           </p>
         </div>
       </div>
@@ -198,9 +219,7 @@ export default function AllIssuesPage() {
 
       {/* Issues Grid */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-secondary)' }}>
-          Loading civic reports...
-        </div>
+        <IssuesGridSkeleton count={8} />
       ) : issues.length === 0 ? (
         <div
           className="card"

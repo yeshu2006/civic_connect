@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiPlus, FiAlertCircle, FiFileText } from 'react-icons/fi';
+import { FiPlus, FiFileText } from 'react-icons/fi';
 import IssueCard from '../components/IssueCard.jsx';
+import { IssuesGridSkeleton } from '../components/Skeleton.jsx';
 import { getIssues } from '../services/issueService.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function MyReportsPage() {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -59,9 +60,7 @@ export default function MyReportsPage() {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-secondary)' }}>
-          Loading your reports...
-        </div>
+        <IssuesGridSkeleton count={4} />
       ) : issues.length === 0 ? (
         <div
           className="card"

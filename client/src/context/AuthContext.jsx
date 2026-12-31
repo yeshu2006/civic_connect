@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import api from '../services/api.js';
 
 const AuthContext = createContext(null);
@@ -7,9 +7,15 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('civicconnect_token'));
   const [loading, setLoading] = useState(true);
+  const skipNextFetchRef = useRef(false);
 
   // Load user on mount or token change
   useEffect(() => {
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      return;
+    }
+
     const fetchCurrentUser = async () => {
       const storedToken = localStorage.getItem('civicconnect_token');
       if (!storedToken) {
@@ -40,8 +46,10 @@ export const AuthProvider = ({ children }) => {
     const res = await api.post('/auth/login', { email, password });
     if (res.data.success) {
       localStorage.setItem('civicconnect_token', res.data.token);
+      skipNextFetchRef.current = true;
       setToken(res.data.token);
       setUser(res.data.user);
+      setLoading(false);
       return res.data.user;
     }
     throw new Error(res.data.message || 'Login failed');
@@ -51,8 +59,10 @@ export const AuthProvider = ({ children }) => {
     const res = await api.post('/auth/signup', userData);
     if (res.data.success) {
       localStorage.setItem('civicconnect_token', res.data.token);
+      skipNextFetchRef.current = true;
       setToken(res.data.token);
       setUser(res.data.user);
+      setLoading(false);
       return res.data.user;
     }
     throw new Error(res.data.message || 'Signup failed');

@@ -8,8 +8,7 @@ import { useState, useCallback, useRef } from 'react';
 import {
   classifyCivicImageCLIP,
   getClassifierPipeline,
-  checkWebGPUSupport,
-  isBrowserSupported
+  checkWebGPUSupport
 } from '../services/imageClassifier.js';
 import { getCategoryByNameOrId } from '../config/issueCategories.js';
 
