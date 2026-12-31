@@ -35,6 +35,7 @@ import aiRoutes from './routes/aiRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const isVercel = Boolean(process.env.VERCEL);
 
 // Core Middleware
 const allowedOrigins = process.env.CLIENT_URL
@@ -52,24 +53,48 @@ app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(morgan('dev'));
 
 // Static serving for locally stored uploads fallback
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+const uploadsPath = isVercel ? path.join('/tmp', 'civicconnect-uploads') : path.join(__dirname, 'uploads');
+app.use('/uploads', express.static(uploadsPath));
 
-// Health Check API
+// Health Check API (does not block on DB so uptime checks stay instant)
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
     timestamp: new Date().toISOString(),
     service: 'CivicConnect API',
-    version: '1.0.0'
+    version: '1.0.0',
+    runtime: isVercel ? 'vercel-serverless' : 'node'
   });
 });
 
+// Ensure MongoDB is connected before handling API requests (crucial for serverless cold starts)
+let seedAttempted = false;
+const ensureDB = async (req, res, next) => {
+  try {
+    await connectDB();
+    if (!seedAttempted) {
+      seedAttempted = true;
+      await seedInitialData().catch((err) => {
+        console.warn('Initial seed check skipped:', err.message);
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('Database connection error:', err.message);
+    res.status(503).json({
+      success: false,
+      message: 'Database connection unavailable. Verify MONGODB_URI in server environment variables.',
+      error: process.env.NODE_ENV === 'production' ? undefined : err.message
+    });
+  }
+};
+
 // Mount Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/issues', issueRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/analytics', analyticsRoutes);
-app.use('/api/ai', aiRoutes);
+app.use('/api/auth', ensureDB, authRoutes);
+app.use('/api/issues', ensureDB, issueRoutes);
+app.use('/api/admin', ensureDB, adminRoutes);
+app.use('/api/analytics', ensureDB, analyticsRoutes);
+app.use('/api/ai', ensureDB, aiRoutes);
 
 // Catch 404 for unhandled API routes
 app.all('/api/*', (req, res) => {
@@ -79,9 +104,9 @@ app.all('/api/*', (req, res) => {
   });
 });
 
-// Serve frontend client build in production or when dist exists
+// Serve frontend client build in production when dist exists, else show API status JSON
 const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
-if (fs.existsSync(clientDistPath)) {
+if (!isVercel && fs.existsSync(clientDistPath)) {
   app.use(express.static(clientDistPath));
   app.get('*', (req, res, next) => {
     if (req.originalUrl.startsWith('/api') || req.originalUrl.startsWith('/uploads')) {
@@ -89,29 +114,39 @@ if (fs.existsSync(clientDistPath)) {
     }
     res.sendFile(path.join(clientDistPath, 'index.html'));
   });
+} else {
+  app.get('/', (req, res) => {
+    res.status(200).json({
+      success: true,
+      service: 'CivicConnect API',
+      health: '/api/health'
+    });
+  });
 }
 
 // Central Error Handling Middleware
 app.use(errorHandler);
 
-// Connect DB & Start Server
-const startServer = async () => {
-  try {
-    await connectDB();
-    await seedInitialData();
+// Start HTTP listener only when running outside Vercel Serverless
+if (!isVercel) {
+  const startServer = async () => {
+    try {
+      await connectDB();
+      await seedInitialData();
 
-    app.listen(PORT, () => {
-      console.log(`===============================================`);
-      console.log(`CivicConnect API Server running on port ${PORT}`);
-      console.log(`Health check: http://localhost:${PORT}/api/health`);
-      console.log(`===============================================`);
-    });
-  } catch (err) {
-    console.error('Failed to start CivicConnect server:', err);
-    process.exit(1);
-  }
-};
+      app.listen(PORT, () => {
+        console.log(`===============================================`);
+        console.log(`CivicConnect API Server running on port ${PORT}`);
+        console.log(`Health check: http://localhost:${PORT}/api/health`);
+        console.log(`===============================================`);
+      });
+    } catch (err) {
+      console.error('Failed to start CivicConnect server:', err);
+      process.exit(1);
+    }
+  };
 
-startServer();
+  startServer();
+}
 
 export default app;
